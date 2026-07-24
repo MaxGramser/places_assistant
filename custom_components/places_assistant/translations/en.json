@@ -1,0 +1,138 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Places Assistant",
+        "description": "Set up Places Assistant. All configuration happens in the sidebar panel afterwards."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Places Assistant is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Places Assistant settings",
+        "data": {
+          "proximity_enabled": "Nearby notifications",
+          "proximity_radius": "Nearby radius",
+          "proximity_cooldown_hours": "Repeat notification after",
+          "fallback_notify_service": "Fallback notify service"
+        },
+        "data_description": {
+          "proximity_enabled": "Push a notification when a household member is close to an unvisited place.",
+          "proximity_radius": "How close someone must be before a notification fires.",
+          "proximity_cooldown_hours": "Minimum hours before the same place notifies the same person again.",
+          "fallback_notify_service": "Used for nearby pushes when no per-person mapping is set in the panel (e.g. notify.mobile_app_xxx)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "places_total": {
+        "name": "Places"
+      },
+      "places_todo": {
+        "name": "Still to visit"
+      },
+      "next_trip": {
+        "name": "Next trip"
+      }
+    },
+    "calendar": {
+      "trips": {
+        "name": "Trips"
+      }
+    }
+  },
+  "selector": {
+    "place_type": {
+      "options": {
+        "restaurant": "Restaurant",
+        "cafe_bar": "Café / bar",
+        "sight": "Sight",
+        "activity": "Activity",
+        "nature": "Nature",
+        "shop": "Shop",
+        "hotel": "Stay",
+        "other": "Other"
+      }
+    }
+  },
+  "services": {
+    "add_place": {
+      "name": "Add place",
+      "description": "Adds a place to the database.",
+      "fields": {
+        "name": {"name": "Name", "description": "Name of the place."},
+        "place_type": {"name": "Type", "description": "What kind of place this is."},
+        "tags": {"name": "Tags", "description": "Comma-separated tags, e.g. 'mexican, terrace'."},
+        "lists": {"name": "Lists", "description": "List names or ids to add the place to."},
+        "address": {"name": "Address", "description": "Free-form address; used to find the map position."},
+        "latitude": {"name": "Latitude", "description": "Manual latitude."},
+        "longitude": {"name": "Longitude", "description": "Manual longitude."},
+        "gmaps_url": {"name": "Google Maps link", "description": "Original Google Maps URL for the place."},
+        "website": {"name": "Website", "description": "Website URL."},
+        "phone": {"name": "Phone", "description": "Phone number."},
+        "photo": {"name": "Photo", "description": "Photo URL."},
+        "notes": {"name": "Notes", "description": "Free-form notes."},
+        "price": {"name": "Price level", "description": "0 = unknown, 1 (€) to 4 (€€€€)."},
+        "favorite": {"name": "Must-see", "description": "Mark as a must-see favorite."},
+        "show_on_map": {"name": "Show on map", "description": "Whether the place appears on the map."}
+      }
+    },
+    "update_place": {
+      "name": "Update place",
+      "description": "Changes fields of an existing place.",
+      "fields": {
+        "place_id": {"name": "Place ID", "description": "The id of the place to update."},
+        "name": {"name": "Name", "description": "New name."},
+        "place_type": {"name": "Type", "description": "What kind of place this is."},
+        "tags": {"name": "Tags", "description": "Comma-separated tags (replaces existing tags)."},
+        "lists": {"name": "Lists", "description": "List names or ids (replaces existing memberships)."},
+        "address": {"name": "Address", "description": "Free-form address."},
+        "latitude": {"name": "Latitude", "description": "Manual latitude."},
+        "longitude": {"name": "Longitude", "description": "Manual longitude."},
+        "gmaps_url": {"name": "Google Maps link", "description": "Original Google Maps URL."},
+        "website": {"name": "Website", "description": "Website URL."},
+        "phone": {"name": "Phone", "description": "Phone number."},
+        "photo": {"name": "Photo", "description": "Photo URL."},
+        "notes": {"name": "Notes", "description": "Free-form notes."},
+        "price": {"name": "Price level", "description": "0 = unknown, 1 (€) to 4 (€€€€)."},
+        "favorite": {"name": "Must-see", "description": "Mark as a must-see favorite."},
+        "show_on_map": {"name": "Show on map", "description": "Whether the place appears on the map."}
+      }
+    },
+    "remove_place": {
+      "name": "Remove place",
+      "description": "Deletes a place permanently.",
+      "fields": {
+        "place_id": {"name": "Place ID", "description": "The id of the place to remove."}
+      }
+    },
+    "mark_visited": {
+      "name": "Mark visited",
+      "description": "Checks a place off for one or more household members.",
+      "fields": {
+        "place_id": {"name": "Place ID", "description": "The id of the place."},
+        "persons": {"name": "Persons", "description": "Household members that were there (empty = everyone)."},
+        "date": {"name": "Date", "description": "Visit date (empty = unknown)."},
+        "rating": {"name": "Rating", "description": "Stars 1-5 applied to all selected persons."},
+        "note": {"name": "Note", "description": "Short note about the visit."}
+      }
+    },
+    "pick_random": {
+      "name": "Pick random place",
+      "description": "Picks a random place matching the filters and returns it (great for 'where shall we eat?').",
+      "fields": {
+        "place_type": {"name": "Type", "description": "Only places of this type."},
+        "tags": {"name": "Tags", "description": "Only places carrying all of these tags."},
+        "list_name": {"name": "List", "description": "Only places in this list (name or id)."},
+        "only_unvisited": {"name": "Only unvisited", "description": "Only places nobody has visited yet."},
+        "unvisited_by": {"name": "Unvisited by", "description": "Only places this person has not visited."}
+      }
+    }
+  }
+}

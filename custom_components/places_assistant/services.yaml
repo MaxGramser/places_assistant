@@ -1,0 +1,213 @@
+add_place:
+  fields:
+    name:
+      required: true
+      example: "Taqueria El Techo"
+      selector:
+        text:
+    place_type:
+      example: "restaurant"
+      selector:
+        select:
+          options:
+            - restaurant
+            - cafe_bar
+            - sight
+            - activity
+            - nature
+            - shop
+            - hotel
+            - other
+          translation_key: place_type
+    tags:
+      example: "mexicaans, terras"
+      selector:
+        text:
+    lists:
+      example: "Rome 2026"
+      selector:
+        text:
+    address:
+      example: "Hoofdstraat 1, Amsterdam"
+      selector:
+        text:
+    latitude:
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: 0.000001
+          mode: box
+    longitude:
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: 0.000001
+          mode: box
+    gmaps_url:
+      selector:
+        text:
+    website:
+      selector:
+        text:
+    phone:
+      selector:
+        text:
+    photo:
+      selector:
+        text:
+    notes:
+      selector:
+        text:
+          multiline: true
+    price:
+      selector:
+        number:
+          min: 0
+          max: 4
+          step: 1
+          mode: slider
+    favorite:
+      selector:
+        boolean:
+    show_on_map:
+      selector:
+        boolean:
+
+update_place:
+  fields:
+    place_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    place_type:
+      selector:
+        select:
+          options:
+            - restaurant
+            - cafe_bar
+            - sight
+            - activity
+            - nature
+            - shop
+            - hotel
+            - other
+          translation_key: place_type
+    tags:
+      selector:
+        text:
+    lists:
+      selector:
+        text:
+    address:
+      selector:
+        text:
+    latitude:
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: 0.000001
+          mode: box
+    longitude:
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: 0.000001
+          mode: box
+    gmaps_url:
+      selector:
+        text:
+    website:
+      selector:
+        text:
+    phone:
+      selector:
+        text:
+    photo:
+      selector:
+        text:
+    notes:
+      selector:
+        text:
+          multiline: true
+    price:
+      selector:
+        number:
+          min: 0
+          max: 4
+          step: 1
+          mode: slider
+    favorite:
+      selector:
+        boolean:
+    show_on_map:
+      selector:
+        boolean:
+
+remove_place:
+  fields:
+    place_id:
+      required: true
+      selector:
+        text:
+
+mark_visited:
+  fields:
+    place_id:
+      required: true
+      selector:
+        text:
+    persons:
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    date:
+      selector:
+        date:
+    rating:
+      selector:
+        number:
+          min: 1
+          max: 5
+          step: 1
+          mode: slider
+    note:
+      selector:
+        text:
+
+pick_random:
+  fields:
+    place_type:
+      selector:
+        select:
+          options:
+            - restaurant
+            - cafe_bar
+            - sight
+            - activity
+            - nature
+            - shop
+            - hotel
+            - other
+          translation_key: place_type
+    tags:
+      example: "mexicaans"
+      selector:
+        text:
+    list_name:
+      selector:
+        text:
+    only_unvisited:
+      selector:
+        boolean:
+    unvisited_by:
+      selector:
+        entity:
+          domain: person

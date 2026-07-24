@@ -1,0 +1,138 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Places Assistant",
+        "description": "Places Assistant instellen. Alle verdere configuratie gebeurt daarna in het zijbalk-paneel."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Places Assistant is al geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Places Assistant instellingen",
+        "data": {
+          "proximity_enabled": "In-de-buurt-meldingen",
+          "proximity_radius": "Buurt-radius",
+          "proximity_cooldown_hours": "Herhaal melding na",
+          "fallback_notify_service": "Fallback notify-service"
+        },
+        "data_description": {
+          "proximity_enabled": "Stuur een pushmelding wanneer een gezinslid dicht bij een nog-niet-bezochte plek is.",
+          "proximity_radius": "Hoe dichtbij iemand moet zijn voordat een melding afgaat.",
+          "proximity_cooldown_hours": "Minimaal aantal uren voordat dezelfde plek dezelfde persoon opnieuw meldt.",
+          "fallback_notify_service": "Gebruikt voor buurt-pushes als er geen per-persoon-koppeling in het paneel is ingesteld (bijv. notify.mobile_app_xxx)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "places_total": {
+        "name": "Plekken"
+      },
+      "places_todo": {
+        "name": "Nog te bezoeken"
+      },
+      "next_trip": {
+        "name": "Volgende trip"
+      }
+    },
+    "calendar": {
+      "trips": {
+        "name": "Trips"
+      }
+    }
+  },
+  "selector": {
+    "place_type": {
+      "options": {
+        "restaurant": "Restaurant",
+        "cafe_bar": "Café / bar",
+        "sight": "Bezienswaardigheid",
+        "activity": "Activiteit",
+        "nature": "Natuur",
+        "shop": "Winkel",
+        "hotel": "Overnachting",
+        "other": "Overig"
+      }
+    }
+  },
+  "services": {
+    "add_place": {
+      "name": "Plek toevoegen",
+      "description": "Voegt een plek toe aan de database.",
+      "fields": {
+        "name": {"name": "Naam", "description": "Naam van de plek."},
+        "place_type": {"name": "Type", "description": "Wat voor soort plek dit is."},
+        "tags": {"name": "Tags", "description": "Komma-gescheiden tags, bijv. 'mexicaans, terras'."},
+        "lists": {"name": "Lijsten", "description": "Lijstnamen of -id's om de plek aan toe te voegen."},
+        "address": {"name": "Adres", "description": "Vrij adres; wordt gebruikt om de kaartpositie te vinden."},
+        "latitude": {"name": "Breedtegraad", "description": "Handmatige breedtegraad."},
+        "longitude": {"name": "Lengtegraad", "description": "Handmatige lengtegraad."},
+        "gmaps_url": {"name": "Google Maps-link", "description": "Originele Google Maps-URL van de plek."},
+        "website": {"name": "Website", "description": "Website-URL."},
+        "phone": {"name": "Telefoon", "description": "Telefoonnummer."},
+        "photo": {"name": "Foto", "description": "Foto-URL."},
+        "notes": {"name": "Notities", "description": "Vrije notities."},
+        "price": {"name": "Prijsklasse", "description": "0 = onbekend, 1 (€) t/m 4 (€€€€)."},
+        "favorite": {"name": "Must-see", "description": "Markeer als must-see favoriet."},
+        "show_on_map": {"name": "Toon op kaart", "description": "Of de plek op de kaart verschijnt."}
+      }
+    },
+    "update_place": {
+      "name": "Plek bijwerken",
+      "description": "Wijzigt velden van een bestaande plek.",
+      "fields": {
+        "place_id": {"name": "Plek-ID", "description": "Het id van de plek om bij te werken."},
+        "name": {"name": "Naam", "description": "Nieuwe naam."},
+        "place_type": {"name": "Type", "description": "Wat voor soort plek dit is."},
+        "tags": {"name": "Tags", "description": "Komma-gescheiden tags (vervangt bestaande tags)."},
+        "lists": {"name": "Lijsten", "description": "Lijstnamen of -id's (vervangt bestaande lidmaatschappen)."},
+        "address": {"name": "Adres", "description": "Vrij adres."},
+        "latitude": {"name": "Breedtegraad", "description": "Handmatige breedtegraad."},
+        "longitude": {"name": "Lengtegraad", "description": "Handmatige lengtegraad."},
+        "gmaps_url": {"name": "Google Maps-link", "description": "Originele Google Maps-URL."},
+        "website": {"name": "Website", "description": "Website-URL."},
+        "phone": {"name": "Telefoon", "description": "Telefoonnummer."},
+        "photo": {"name": "Foto", "description": "Foto-URL."},
+        "notes": {"name": "Notities", "description": "Vrije notities."},
+        "price": {"name": "Prijsklasse", "description": "0 = onbekend, 1 (€) t/m 4 (€€€€)."},
+        "favorite": {"name": "Must-see", "description": "Markeer als must-see favoriet."},
+        "show_on_map": {"name": "Toon op kaart", "description": "Of de plek op de kaart verschijnt."}
+      }
+    },
+    "remove_place": {
+      "name": "Plek verwijderen",
+      "description": "Verwijdert een plek permanent.",
+      "fields": {
+        "place_id": {"name": "Plek-ID", "description": "Het id van de plek om te verwijderen."}
+      }
+    },
+    "mark_visited": {
+      "name": "Markeer als geweest",
+      "description": "Vinkt een plek af voor één of meer gezinsleden.",
+      "fields": {
+        "place_id": {"name": "Plek-ID", "description": "Het id van de plek."},
+        "persons": {"name": "Personen", "description": "Gezinsleden die erbij waren (leeg = iedereen)."},
+        "date": {"name": "Datum", "description": "Bezoekdatum (leeg = onbekend)."},
+        "rating": {"name": "Beoordeling", "description": "Sterren 1-5, toegepast op alle geselecteerde personen."},
+        "note": {"name": "Notitie", "description": "Korte notitie over het bezoek."}
+      }
+    },
+    "pick_random": {
+      "name": "Kies willekeurige plek",
+      "description": "Kiest een willekeurige plek die aan de filters voldoet en geeft die terug (ideaal voor 'waar gaan we eten?').",
+      "fields": {
+        "place_type": {"name": "Type", "description": "Alleen plekken van dit type."},
+        "tags": {"name": "Tags", "description": "Alleen plekken met ál deze tags."},
+        "list_name": {"name": "Lijst", "description": "Alleen plekken in deze lijst (naam of id)."},
+        "only_unvisited": {"name": "Alleen onbezocht", "description": "Alleen plekken waar nog niemand is geweest."},
+        "unvisited_by": {"name": "Onbezocht door", "description": "Alleen plekken waar deze persoon nog niet is geweest."}
+      }
+    }
+  }
+}
