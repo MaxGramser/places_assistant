@@ -478,7 +478,10 @@ input,select,textarea{font:inherit;color:var(--pl-text);font-size:16px;}
 .pane-list{overflow-y:auto;border-right:1px solid var(--pl-line);background:var(--pl-card);
   padding-bottom:calc(120px + env(safe-area-inset-bottom));overscroll-behavior:contain;}
 .pane-map{position:relative;min-width:0;}
-#map{position:absolute;inset:0;background:var(--pl-bg);}
+/* z-index:0 gives the map its own stacking context, so Leaflet's controls
+   (zoom, attribution — internally z-index 1000) can never rise above the
+   inspector, topbar or FABs. */
+#map{position:absolute;inset:0;background:var(--pl-bg);z-index:0;}
 .map-fab{position:absolute;right:12px;top:12px;z-index:500;width:44px;height:44px;border-radius:13px;
   background:var(--pl-card);box-shadow:0 2px 12px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;}
 .map-fab ha-icon{--mdc-icon-size:22px;}
@@ -614,6 +617,9 @@ input,select,textarea{font:inherit;color:var(--pl-text);font-size:16px;}
 
 /* Leaflet's bottom-right controls must clear the FABs. */
 .pane-map .leaflet-bottom.leaflet-right{bottom:calc(66px + env(safe-area-inset-bottom));}
+/* The inspector carries its own actions; FABs on top of its footer are
+   just clutter (and overlapped the buttons) — hide them while open. */
+:host([data-inspector]) .fab,:host([data-inspector]) .fab2{display:none;}
 
 /* ------------------------------------------------------------ FABs */
 .fab{position:fixed;right:calc(18px + env(safe-area-inset-right));
@@ -1439,6 +1445,7 @@ class PlacesAssistantPanel extends HTMLElement {
   _hideInspector() {
     const el = this.shadowRoot.getElementById("inspector");
     if (el) el.classList.add("hidden");
+    this.removeAttribute("data-inspector");
   }
 
   _geoStateLabel(p) {
@@ -1461,6 +1468,7 @@ class PlacesAssistantPanel extends HTMLElement {
     const p = this._place(this._selected);
     if (!p) { this._hideInspector(); return; }
     el.classList.remove("hidden");
+    this.setAttribute("data-inspector", "");
     const lang = this._lang();
     const meta = this._typeMeta(p.type);
 
