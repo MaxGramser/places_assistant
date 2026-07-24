@@ -19,6 +19,7 @@ from .const import (
     PANEL_URL_PATH,
     PANEL_WEBCOMPONENT,
     URL_BASE,
+    VERSION,
     resolve_language,
 )
 from .coordinator import PlacesRuntime
@@ -103,7 +104,7 @@ async def _async_register_static(hass: HomeAssistant) -> None:
     # Load the shared nearby card on every frontend page, so users can add
     # `custom:nearby-assistant-card` without registering resources. People
     # Assistant ships the same file; its guards keep a double load harmless.
-    frontend.add_extra_js_url(hass, f"{URL_BASE}/nearby.js")
+    frontend.add_extra_js_url(hass, f"{URL_BASE}/nearby.js?v={VERSION}")
     hass.data[DOMAIN][_STATIC_REGISTERED] = True
 
 
@@ -115,7 +116,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         hass,
         frontend_url_path=PANEL_URL_PATH,
         webcomponent_name=PANEL_WEBCOMPONENT,
-        module_url=f"{URL_BASE}/panel.js",
+        module_url=f"{URL_BASE}/panel.js?v={VERSION}",
         sidebar_title=sidebar_title,
         sidebar_icon=PANEL_ICON,
         require_admin=False,
