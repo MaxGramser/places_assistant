@@ -27,7 +27,12 @@ from .const import (
 )
 from .coordinator import PlacesRuntime, get_runtime
 from .geocode import GeocodeError, async_geocode
-from .gmaps import GmapsError, async_resolve_gmaps, parse_takeout
+from .gmaps import (
+    GmapsError,
+    async_enrich_gmaps,
+    async_resolve_gmaps,
+    parse_takeout,
+)
 from .store import rating_average, trip_state, visited_persons
 
 _LOGGER = logging.getLogger(__name__)
@@ -431,16 +436,9 @@ async def ws_parse_gmaps(hass, connection, msg) -> None:
             msg["id"], "gmaps_failed", shared_text(hass, "gmaps_failed", reason=err)
         )
         return
-    # A search-style link has a name but no pin yet: geocode it right away
-    # so the preview can show a map position.
-    if result.get("latitude") is None and result.get("query"):
-        try:
-            candidates = await async_geocode(hass, result["query"], limit=1)
-        except GeocodeError:
-            candidates = []
-        if candidates:
-            result["latitude"] = candidates[0]["latitude"]
-            result["longitude"] = candidates[0]["longitude"]
+    # Enrich via OSM: address text, place type and (for search links or bare
+    # pins) coordinates/name — the editor prefills everything it can.
+    result = await async_enrich_gmaps(hass, result)
     connection.send_result(msg["id"], result)
 
 

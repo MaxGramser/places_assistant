@@ -109,5 +109,75 @@ class TestTakeoutJson(unittest.TestCase):
         self.assertEqual(gmaps.parse_takeout('{"features": "nope"}'), [])
 
 
+class TestOsmPlaceType(unittest.TestCase):
+    def test_confident_matches(self):
+        cases = [
+            (("amenity", "restaurant"), "restaurant"),
+            (("amenity", "fast_food"), "restaurant"),
+            (("amenity", "cafe"), "cafe_bar"),
+            (("amenity", "pub"), "cafe_bar"),
+            (("amenity", "cinema"), "activity"),
+            (("amenity", "place_of_worship"), "sight"),
+            (("tourism", "museum"), "sight"),
+            (("tourism", "hotel"), "hotel"),
+            (("tourism", "zoo"), "activity"),
+            (("shop", "bakery"), "shop"),
+            (("shop", "anything_at_all"), "shop"),
+            (("leisure", "park"), "nature"),
+            (("leisure", "sports_centre"), "activity"),
+            (("natural", "beach"), "nature"),
+            (("historic", "castle"), "sight"),
+            (("boundary", "protected_area"), "nature"),
+        ]
+        for (cat, typ), want in cases:
+            self.assertEqual(gmaps.osm_place_type(cat, typ), want, f"{cat}/{typ}")
+
+    def test_unknown_gives_none(self):
+        self.assertIsNone(gmaps.osm_place_type("highway", "tertiary"))
+        self.assertIsNone(gmaps.osm_place_type("place", "suburb"))
+        self.assertIsNone(gmaps.osm_place_type("building", "yes"))
+        self.assertIsNone(gmaps.osm_place_type("", ""))
+        self.assertIsNone(gmaps.osm_place_type(None, None))
+
+
+class TestComposeAddress(unittest.TestCase):
+    def test_full_dutch_address_drops_country(self):
+        self.assertEqual(
+            gmaps.compose_address({
+                "street": "Hobbemastraat 22", "postal_code": "1071 ZC",
+                "city": "Amsterdam", "country": "Nederland",
+            }),
+            "Hobbemastraat 22, 1071 ZC Amsterdam",
+        )
+
+    def test_foreign_address_keeps_country(self):
+        self.assertEqual(
+            gmaps.compose_address({
+                "street": "Rue de Rivoli", "city": "Paris", "country": "France",
+            }),
+            "Rue de Rivoli, Paris, France",
+        )
+
+    def test_partial_and_empty(self):
+        self.assertEqual(gmaps.compose_address({"city": "Utrecht"}), "Utrecht")
+        self.assertEqual(gmaps.compose_address({}), "")
+        self.assertEqual(gmaps.compose_address(None), "")
+
+
+class TestPageCoords(unittest.TestCase):
+    def test_extracts_lat_lon(self):
+        html = 'window.APP_INITIALIZATION_STATE=[[[2436.57475,4.8852188,52.3599976],null,[1024,768]]'
+        self.assertEqual(gmaps.page_coords(html), (52.3599976, 4.8852188))
+
+    def test_negative_coords(self):
+        html = "APP_INITIALIZATION_STATE=[[[100.0,-73.9857,40.7484]"
+        self.assertEqual(gmaps.page_coords(html), (40.7484, -73.9857))
+
+    def test_missing_or_garbage(self):
+        self.assertIsNone(gmaps.page_coords(""))
+        self.assertIsNone(gmaps.page_coords("<html>consent wall</html>"))
+        self.assertIsNone(gmaps.page_coords(None))
+
+
 if __name__ == "__main__":
     unittest.main()

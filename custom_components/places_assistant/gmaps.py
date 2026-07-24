@@ -17,6 +17,12 @@ from urllib.parse import parse_qs, unquote, unquote_plus, urlparse
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .geocode import (
+    GeocodeError,
+    async_geocode,
+    async_reverse_geocode,
+)
+
 _LOGGER = logging.getLogger(__name__)
 
 # Hosts that are (or can be) shortened links needing a redirect follow.
@@ -27,6 +33,95 @@ _SHORT_HOSTS = ("maps.app.goo.gl", "goo.gl", "g.co")
 _RE_BANG = re.compile(r"!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)")
 _RE_AT = re.compile(r"/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
 _RE_COORD_PAIR = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$")
+
+# Viewport coordinates in the maps page itself; the shape is
+# APP_INITIALIZATION_STATE=[[[<zoomish>, <LON>, <LAT>], ...
+# Used as fallback for share links whose URL carries no !3d!4d/@ pair.
+_RE_APPINIT = re.compile(
+    r"APP_INITIALIZATION_STATE=\[\[\[-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]"
+)
+
+# Browser-like headers for fetching the maps page; the SOCS/CONSENT cookies
+# skip the EU consent interstitial (verified 2026-07: with them the real
+# page is served, without them a consent redirect).
+_PAGE_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+    ),
+    "Accept-Language": "nl,en;q=0.8",
+    "Cookie": "SOCS=CAI; CONSENT=YES+cb.20240101-00-p0.nl+FX+410",
+}
+
+# OSM (category, type) -> Places Assistant place type. Only confident
+# matches; anything else leaves the type for the user to pick.
+_OSM_AMENITY = {
+    "restaurant": "restaurant", "fast_food": "restaurant", "food_court": "restaurant",
+    "cafe": "cafe_bar", "bar": "cafe_bar", "pub": "cafe_bar",
+    "biergarten": "cafe_bar", "ice_cream": "cafe_bar", "nightclub": "cafe_bar",
+    "theatre": "activity", "cinema": "activity", "arts_centre": "activity",
+    "casino": "activity", "events_venue": "activity",
+    "place_of_worship": "sight", "fountain": "sight", "townhall": "sight",
+    "monastery": "sight",
+    "marketplace": "shop",
+}
+_OSM_TOURISM = {
+    "hotel": "hotel", "hostel": "hotel", "guest_house": "hotel",
+    "apartment": "hotel", "chalet": "hotel", "motel": "hotel",
+    "camp_site": "hotel", "caravan_site": "hotel", "alpine_hut": "hotel",
+    "museum": "sight", "gallery": "sight", "attraction": "sight",
+    "viewpoint": "sight", "artwork": "sight",
+    "zoo": "activity", "theme_park": "activity", "aquarium": "activity",
+    "picnic_site": "nature",
+}
+_OSM_LEISURE_NATURE = {
+    "park", "garden", "nature_reserve", "dog_park", "beach_resort",
+}
+
+
+def osm_place_type(category: str, osm_type: str) -> str | None:
+    """Best-effort mapping of an OSM object onto our place types."""
+    category = (category or "").lower()
+    osm_type = (osm_type or "").lower()
+    if category == "amenity":
+        return _OSM_AMENITY.get(osm_type)
+    if category == "tourism":
+        return _OSM_TOURISM.get(osm_type)
+    if category == "shop":
+        return "shop"
+    if category == "leisure":
+        return "nature" if osm_type in _OSM_LEISURE_NATURE else "activity"
+    if category in ("natural", "waterway", "water"):
+        return "nature"
+    if category == "historic":
+        return "sight"
+    if category == "boundary" and osm_type == "protected_area":
+        return "nature"
+    return None
+
+
+def compose_address(addr: dict[str, Any] | None) -> str:
+    """Structured address dict -> one editable line for the address field."""
+    if not addr:
+        return ""
+    street = str(addr.get("street") or "").strip()
+    postal = str(addr.get("postal_code") or "").strip()
+    city = str(addr.get("city") or "").strip()
+    country = str(addr.get("country") or "").strip()
+    locality = " ".join(part for part in (postal, city) if part)
+    parts = [part for part in (street, locality) if part]
+    if country and country.lower() not in ("nederland", "netherlands"):
+        parts.append(country)
+    return ", ".join(parts)
+
+
+def page_coords(html: str) -> tuple[float, float] | None:
+    """Pull the map centre out of a Google Maps page (lat, lon)."""
+    m = _RE_APPINIT.search(html or "")
+    if not m:
+        return None
+    lon, lat = float(m.group(1)), float(m.group(2))
+    return (lat, lon) if _valid(lat, lon) else None
 
 
 class GmapsError(Exception):
@@ -117,6 +212,27 @@ def _needs_resolve(url: str) -> bool:
     return any(host == h or host.endswith("." + h) for h in _SHORT_HOSTS)
 
 
+async def _fetch_page(hass: HomeAssistant, url: str) -> tuple[str, str]:
+    """GET a maps URL following redirects -> (final_url, html)."""
+    session = async_get_clientsession(hass)
+    try:
+        resp = await session.get(
+            url, allow_redirects=True, timeout=15, headers=_PAGE_HEADERS
+        )
+        final_url = str(resp.url)
+        html = await resp.text(errors="replace")
+    except Exception as err:  # noqa: BLE001 — network errors vary widely
+        raise GmapsError(str(err)) from err
+    # EU consent interstitial: the real URL hides in ?continue= (the cookie
+    # in _PAGE_HEADERS normally prevents this; belt and braces).
+    parsed = urlparse(final_url)
+    if "consent." in (parsed.netloc or ""):
+        cont = parse_qs(parsed.query or "").get("continue")
+        if cont:
+            return cont[0], ""
+    return final_url, html
+
+
 async def async_resolve_gmaps(hass: HomeAssistant, url: str) -> dict[str, Any]:
     """Parse a Google Maps link, following short-link redirects if needed.
 
@@ -129,24 +245,79 @@ async def async_resolve_gmaps(hass: HomeAssistant, url: str) -> dict[str, Any]:
     if not re.match(r"^https?://", url):
         url = "https://" + url
 
-    final_url = url
+    final_url, html = url, None
     if _needs_resolve(url):
-        session = async_get_clientsession(hass)
-        try:
-            resp = await session.get(url, allow_redirects=True, timeout=15)
-            final_url = str(resp.url)
-            resp.close()
-        except Exception as err:  # noqa: BLE001 — network errors vary widely
-            raise GmapsError(str(err)) from err
-        # EU consent interstitial: the real URL hides in ?continue=
-        parsed = urlparse(final_url)
-        if "consent." in (parsed.netloc or ""):
-            cont = parse_qs(parsed.query or "").get("continue")
-            if cont:
-                final_url = cont[0]
+        final_url, html = await _fetch_page(hass, url)
 
     result = parse_gmaps_url(final_url)
+
+    # Some share links carry no coordinates in the URL at all (only an
+    # opaque place id); the page's own map centre then pins it down.
+    host = (urlparse(final_url).netloc or "").lower()
+    if result["latitude"] is None and "google." in host:
+        if html is None:
+            try:
+                final_url, html = await _fetch_page(hass, final_url)
+                if not result["name"]:
+                    result.update(
+                        {k: v for k, v in parse_gmaps_url(final_url).items() if v}
+                    )
+            except GmapsError:
+                html = ""
+        pair = page_coords(html or "")
+        if pair:
+            result["latitude"], result["longitude"] = pair
+
     result["url"] = final_url
+    return result
+
+
+async def async_enrich_gmaps(hass: HomeAssistant, result: dict[str, Any]) -> dict[str, Any]:
+    """Fill address + place type via OSM around the parsed link.
+
+    Strategy: a name + pin -> bounded POI search around the pin (the POI's
+    classification and address beat everything); otherwise reverse-geocode
+    the pin for the address; a nameless/pinless search link falls back to a
+    plain geocode of the query text.
+    """
+    result.setdefault("address", "")
+    result.setdefault("type", None)
+    lat, lon = result.get("latitude"), result.get("longitude")
+    name = (result.get("name") or "").strip()
+    hit = None
+
+    if lat is not None and name:
+        box = (lon - 0.02, lat + 0.02, lon + 0.02, lat - 0.02)
+        try:
+            hits = await async_geocode(hass, name, limit=1, viewbox=box, bounded=True)
+            hit = hits[0] if hits else None
+        except GeocodeError as err:
+            _LOGGER.debug("bounded search failed: %s", err)
+
+    if lat is not None and hit is None:
+        try:
+            hit = await async_reverse_geocode(hass, lat, lon)
+        except GeocodeError as err:
+            _LOGGER.debug("reverse geocode failed: %s", err)
+
+    if lat is None and result.get("query"):
+        try:
+            hits = await async_geocode(hass, result["query"], limit=1)
+            hit = hits[0] if hits else None
+        except GeocodeError as err:
+            _LOGGER.debug("query geocode failed: %s", err)
+        if hit:
+            result["latitude"] = hit["latitude"]
+            result["longitude"] = hit["longitude"]
+
+    if hit:
+        result["address"] = compose_address(hit.get("address"))
+        ptype = osm_place_type(hit.get("osm_category"), hit.get("osm_type"))
+        if ptype:
+            result["type"] = ptype
+        # A nameless link (coordinate pin) can borrow the POI's name.
+        if not name and hit.get("name"):
+            result["name"] = hit["name"]
     return result
 
 

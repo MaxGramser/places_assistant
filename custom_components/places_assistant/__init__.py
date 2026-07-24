@@ -87,6 +87,9 @@ async def _async_register_static(hass: HomeAssistant) -> None:
             StaticPathConfig(
                 f"{URL_BASE}/panel.js", str(panel_dir / "places-assistant-panel.js"), False
             ),
+            StaticPathConfig(
+                f"{URL_BASE}/nearby.js", str(panel_dir / "nearby-card.js"), False
+            ),
             # Vendored Leaflet (map engine). Static & versioned → cacheable.
             StaticPathConfig(
                 f"{URL_BASE}/leaflet.js", str(panel_dir / "vendor" / "leaflet.js"), True
@@ -97,6 +100,10 @@ async def _async_register_static(hass: HomeAssistant) -> None:
             StaticPathConfig(f"{URL_BASE}/fonts", str(panel_dir / "fonts"), True),
         ]
     )
+    # Load the shared nearby card on every frontend page, so users can add
+    # `custom:nearby-assistant-card` without registering resources. People
+    # Assistant ships the same file; its guards keep a double load harmless.
+    frontend.add_extra_js_url(hass, f"{URL_BASE}/nearby.js")
     hass.data[DOMAIN][_STATIC_REGISTERED] = True
 
 

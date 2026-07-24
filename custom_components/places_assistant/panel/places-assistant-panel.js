@@ -420,41 +420,46 @@ input,select,textarea{font:inherit;color:var(--pl-text);font-size:16px;}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 
 /* ------------------------------------------------------------ header */
-.topbar{flex:none;z-index:600;padding:calc(6px + env(safe-area-inset-top)) var(--pl-gr) 10px var(--pl-gl);
+/* One compact row at HA's own --header-height (same pattern as Label
+   Assistant): brand · search · actions. Filter chips scroll below. */
+.topbar{flex:none;z-index:600;padding-top:env(safe-area-inset-top);
   background:color-mix(in srgb,var(--pl-card) 78%,transparent);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
   border-bottom:1px solid var(--pl-line);}
-.topbar-row{display:flex;align-items:center;gap:6px;min-height:44px;}
-.menu-slot ha-menu-button{--mdc-icon-button-size:44px;color:var(--pl-text);margin-right:2px;}
+.top{display:flex;align-items:center;gap:4px;min-height:var(--header-height,56px);
+  padding:0 var(--pl-gr) 0 max(8px,env(safe-area-inset-left));}
+.menu-slot{flex:none;display:flex;align-items:center;}
+.menu-slot ha-menu-button{--mdc-icon-button-size:44px;color:var(--pl-text);}
 .brand{display:flex;align-items:center;gap:9px;min-width:0;}
 .brand-badge{width:30px;height:30px;border-radius:9px;background:var(--pl-grad);display:flex;
   align-items:center;justify-content:center;color:#fff;flex:none;box-shadow:0 3px 10px color-mix(in srgb,#6366f1 40%,transparent);}
 .brand-badge ha-icon{--mdc-icon-size:19px;}
-.brand h1{font-size:19px;font-weight:800;white-space:nowrap;letter-spacing:.2px;}
+.brand h1{font-size:17px;font-weight:800;white-space:nowrap;letter-spacing:.2px;}
+.bcount{color:var(--pl-muted);font-size:13px;font-weight:700;white-space:nowrap;}
 .spacer{flex:1;}
+.search{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--pl-card) 55%,var(--pl-bg));
+  border:1px solid var(--pl-line);border-radius:999px;padding:0 14px;height:38px;
+  flex:0 1 320px;min-width:150px;margin:0 4px;}
+.search input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:15px;}
+.search:focus-within{border-color:color-mix(in srgb,var(--pl-accent) 55%,transparent);}
+.top-actions{display:flex;align-items:center;flex:none;}
 .icon-btn{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--pl-text);}
 .icon-btn ha-icon{--mdc-icon-size:22px;}
 .icon-btn:hover{background:color-mix(in srgb,var(--pl-text) 8%,transparent);}
-.counts{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap;color:var(--pl-muted);font-size:12.5px;align-items:center;}
-.pill{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--pl-card) 60%,var(--pl-bg));
-  border:1px solid var(--pl-line);border-radius:999px;padding:4px 11px;font-weight:600;}
-.pill .dotd{width:7px;height:7px;border-radius:50%;background:var(--pl-accent);}
-.pill.trip{border-color:color-mix(in srgb,#6366f1 45%,transparent);color:var(--pl-text);cursor:pointer;}
-.pill.trip b{font-weight:800;}
-.searchrow{display:flex;gap:8px;align-items:center;}
-.search{flex:1;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--pl-card) 55%,var(--pl-bg));
-  border:1px solid var(--pl-line);border-radius:14px;padding:0 12px;height:44px;}
-.search input{flex:1;min-width:0;border:none;outline:none;background:none;}
-.search:focus-within{border-color:color-mix(in srgb,var(--pl-accent) 55%,transparent);}
+#btn-search{display:none;}
 .seg{display:none;background:color-mix(in srgb,var(--pl-card) 55%,var(--pl-bg));border:1px solid var(--pl-line);
-  border-radius:14px;padding:3px;gap:2px;}
-.seg button{padding:7px 14px;border-radius:11px;font-size:14px;font-weight:700;color:var(--pl-muted);}
+  border-radius:999px;padding:3px;gap:2px;flex:none;}
+.seg button{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--pl-muted);}
 .seg button.active{background:var(--pl-card);color:var(--pl-text);box-shadow:0 1px 5px rgba(0,0,0,.16);}
 
-/* chip rows bleed edge-to-edge but keep the shared gutter inside */
-.filters{display:flex;gap:6px;overflow-x:auto;padding:8px var(--pl-gr) 2px var(--pl-gl);
-  margin:0 calc(-1 * var(--pl-gr)) 0 calc(-1 * var(--pl-gl));scrollbar-width:none;align-items:center;}
-.filters::-webkit-scrollbar{display:none;}
+/* One scrollable filter row (like the People Assistant topbar); it bleeds
+   edge-to-edge but keeps the shared gutter inside. */
+.filterbar{display:flex;gap:6px;overflow-x:auto;padding:8px var(--pl-gr) 8px var(--pl-gl);
+  scrollbar-width:none;align-items:center;}
+.filterbar::-webkit-scrollbar{display:none;}
+.chips{display:flex;gap:6px;flex:none;align-items:center;}
+.chips:empty{display:none;}
+.fsep{flex:none;width:1px;height:22px;background:var(--pl-line);margin:0 2px;}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
   border:1px solid var(--pl-line);background:color-mix(in srgb,var(--pl-card) 55%,var(--pl-bg));
   font-size:13.5px;font-weight:700;color:var(--pl-muted);min-height:34px;}
@@ -470,8 +475,6 @@ input,select,textarea{font:inherit;color:var(--pl-text);font-size:16px;}
 .sortsel{flex:none;margin-left:auto;border:1px solid var(--pl-line);
   background:color-mix(in srgb,var(--pl-card) 55%,var(--pl-bg));
   color:var(--pl-muted);border-radius:999px;padding:6px 10px;font-size:13px;outline:none;font-weight:700;}
-.filters.smart{padding-top:4px;}
-.filters.smart .chip{font-size:12.5px;min-height:30px;padding:5px 10px;}
 
 /* ------------------------------------------------------------ layout */
 .body{flex:1;display:grid;grid-template-columns:minmax(360px,440px) 1fr;min-height:0;}
@@ -824,6 +827,15 @@ input,select,textarea{font:inherit;color:var(--pl-text);font-size:16px;}
 :host([data-narrow][data-view=list]) .pane-list{display:block;}
 :host([data-narrow][data-view=map]) .pane-map{display:block;}
 :host([data-narrow]) .seg{display:flex;}
+/* Mobile search: the magnifier swaps the brand for a full-width field in
+   the same 56px row; the icon becomes a close button. */
+:host([data-narrow]) .search{display:none;}
+:host([data-narrow]) #btn-search{display:flex;}
+:host([data-narrow][data-search]) .search{display:flex;flex:1;margin:0 2px 0 6px;}
+:host([data-narrow][data-search]) .brand,
+:host([data-narrow][data-search]) .spacer,
+:host([data-narrow][data-search]) .menu-slot{display:none;}
+:host([data-narrow][data-search]) .top-actions .icon-btn:not(#btn-search){display:none;}
 :host([data-narrow]) .inspector{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%;
   max-height:80dvh;border-radius:22px 22px 0 0;}
 :host([data-narrow]) .brand h1{font-size:17px;}
@@ -949,25 +961,33 @@ class PlacesAssistantPanel extends HTMLElement {
       <link rel="stylesheet" href="${URL_BASE}/leaflet.css">
       <div class="wrap">
         <header class="topbar">
-          <div class="topbar-row">
+          <div class="top">
             <span class="menu-slot" id="menu-slot"></span>
-            <div class="brand"><span class="brand-badge"><ha-icon icon="mdi:map-marker-star"></ha-icon></span><h1>${this.t("appTitle")}</h1></div>
+            <div class="brand"><span class="brand-badge"><ha-icon icon="mdi:map-marker-star"></ha-icon></span><h1>${this.t("appTitle")}</h1><span class="bcount" id="bcount"></span></div>
             <span class="spacer"></span>
-            <button class="icon-btn" id="btn-select" title="${this.t("selectModeTitle")}"><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>
-            <button class="icon-btn" id="btn-import" title="${this.t("importBtnTitle")}"><ha-icon icon="mdi:database-import-outline"></ha-icon></button>
-            <button class="icon-btn" id="btn-settings" title="${this.t("settings")}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
-          </div>
-          <div class="counts" id="counts"></div>
-          <div class="searchrow">
-            <div class="search"><ha-icon icon="mdi:magnify" style="--mdc-icon-size:20px;color:var(--pl-muted)"></ha-icon><input id="search" placeholder="${this.t("searchPlaceholder")}" autocomplete="off" enterkeyhint="search"></div>
-            <div class="seg" id="view-seg">
-              <button data-view="list" class="active">${this.t("viewList")}</button>
-              <button data-view="map">${this.t("viewMap")}</button>
+            <div class="search"><ha-icon icon="mdi:magnify" style="--mdc-icon-size:19px;color:var(--pl-muted)"></ha-icon><input id="search" placeholder="${this.t("searchPlaceholder")}" autocomplete="off" enterkeyhint="search"></div>
+            <div class="top-actions">
+              <button class="icon-btn" id="btn-search" title="${this.t("searchPlaceholder")}"><ha-icon icon="mdi:magnify"></ha-icon></button>
+              <button class="icon-btn" id="btn-select" title="${this.t("selectModeTitle")}"><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>
+              <button class="icon-btn" id="btn-import" title="${this.t("importBtnTitle")}"><ha-icon icon="mdi:database-import-outline"></ha-icon></button>
+              <button class="icon-btn" id="btn-settings" title="${this.t("settings")}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
             </div>
           </div>
-          <nav class="filters" id="list-chips"></nav>
-          <nav class="filters" id="type-chips"></nav>
-          <nav class="filters smart" id="smart-chips"></nav>
+          <nav class="filterbar">
+            <div class="seg" id="view-seg">
+              <button data-view="list" class="${this._view === "list" ? "active" : ""}">${this.t("viewList")}</button>
+              <button data-view="map" class="${this._view === "map" ? "active" : ""}">${this.t("viewMap")}</button>
+            </div>
+            <div class="chips" id="list-chips"></div>
+            <div class="chips" id="type-chips"></div>
+            <div class="chips" id="smart-chips"></div>
+            <select class="sortsel" id="sortsel" title="${this.t("sortLabel")}">
+              <option value="name">${this.t("sortName")}</option>
+              <option value="distance">${this.t("sortDistance")}</option>
+              <option value="rating">${this.t("sortRating")}</option>
+              <option value="newest">${this.t("sortNewest")}</option>
+            </select>
+          </nav>
         </header>
         <div class="body">
           <main class="pane-list" id="list"><div class="loading">${this.t("loading")}</div></main>
@@ -991,12 +1011,16 @@ class PlacesAssistantPanel extends HTMLElement {
     $("btn-select").addEventListener("click", () => this._toggleSelectMode());
     $("btn-import").addEventListener("click", () => this._openImport());
     $("btn-fit").addEventListener("click", () => this._fitMap());
-    $("search").addEventListener("input", (e) => { this._search = e.target.value; this._renderList(); this._renderMarkers(); });
     $("view-seg").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-view]");
-      if (!b) return;
-      this._setView(b.dataset.view);
+      if (b) this._setView(b.dataset.view);
     });
+    $("sortsel").addEventListener("change", (e) => {
+      this._sort = e.target.value;
+      this._renderList();
+    });
+    $("btn-search").addEventListener("click", () => this._toggleSearch());
+    $("search").addEventListener("input", (e) => { this._search = e.target.value; this._renderList(); this._renderMarkers(); });
     this._applyChrome();
     loadLeaflet().then(() => this._initMap()).catch(() => {});
     if (this._state) this._onState();
@@ -1024,11 +1048,32 @@ class PlacesAssistantPanel extends HTMLElement {
     this._view = view;
     this.setAttribute("data-view", view);
     const seg = this.shadowRoot.getElementById("view-seg");
-    for (const b of seg.querySelectorAll("button")) {
-      b.classList.toggle("active", b.dataset.view === view);
+    if (seg) {
+      for (const b of seg.querySelectorAll("button")) {
+        b.classList.toggle("active", b.dataset.view === view);
+      }
     }
     if (view === "map" && this._map) {
       requestAnimationFrame(() => { this._map.invalidateSize(); this._fitMap(true); });
+    }
+  }
+
+  _toggleSearch() {
+    const icon = this.shadowRoot.querySelector("#btn-search ha-icon");
+    if (this.hasAttribute("data-search")) {
+      this.removeAttribute("data-search");
+      icon.setAttribute("icon", "mdi:magnify");
+      const inp = this.shadowRoot.getElementById("search");
+      if (inp.value) {
+        inp.value = "";
+        this._search = "";
+        this._renderList();
+        this._renderMarkers();
+      }
+    } else {
+      this.setAttribute("data-search", "");
+      icon.setAttribute("icon", "mdi:close");
+      requestAnimationFrame(() => this.shadowRoot.getElementById("search").focus());
     }
   }
 
@@ -1161,13 +1206,12 @@ class PlacesAssistantPanel extends HTMLElement {
   }
 
   _renderCounts() {
-    const el = this.shadowRoot.getElementById("counts");
+    const bc = this.shadowRoot.getElementById("bcount");
+    if (!bc) return;
     const places = this._state.places;
     const todo = places.filter((p) => !(p.visited_by || []).length).length;
-    el.innerHTML = `
-      <span class="pill"><span class="dotd"></span>${esc(this.t("placesCount", places.length))}</span>
-      ${todo ? `<span class="pill">${esc(this.t("todoCount", todo))}</span>` : ""}
-    `;
+    bc.textContent = `· ${places.length}`;
+    bc.title = todo ? this.t("todoCount", todo) : "";
   }
 
   /* ------------------------------------------------------------- filters */
@@ -1198,42 +1242,35 @@ class PlacesAssistantPanel extends HTMLElement {
     const places = this._state.places;
     const counts = {};
     for (const p of places) counts[p.type] = (counts[p.type] || 0) + 1;
-    const chip = (key, label, n) =>
-      `<button class="chip ${this._typeFilter === key ? "active" : ""}" data-type="${key}">${label}${n != null ? ` <span class="chip-n">${n}</span>` : ""}</button>`;
-    let html = chip("all", esc(this.t("all")), places.length);
+    // Type chips toggle (active chip tapped again = back to all), so the row
+    // needs no second "Alle" chip next to the list filter's one.
+    let html = "";
     for (const key of Object.keys(this._state.types || {})) {
       if (!counts[key]) continue;
       const m = this._typeMeta(key);
-      html += chip(key, `<ha-icon icon="${esc(m.icon)}" style="color:${esc(m.color)}"></ha-icon> ${esc(this._typeLabel(key))}`, counts[key]);
+      html += `<button class="chip ${this._typeFilter === key ? "active" : ""}" data-type="${key}">
+        <ha-icon icon="${esc(m.icon)}" style="color:${esc(m.color)}"></ha-icon> ${esc(this._typeLabel(key))} <span class="chip-n">${counts[key]}</span></button>`;
     }
-    html += `<select class="sortsel" id="sortsel" title="${this.t("sortLabel")}">
-      <option value="name" ${this._sort === "name" ? "selected" : ""}>${this.t("sortName")}</option>
-      <option value="distance" ${this._sort === "distance" ? "selected" : ""}>${this.t("sortDistance")}</option>
-      <option value="rating" ${this._sort === "rating" ? "selected" : ""}>${this.t("sortRating")}</option>
-      <option value="newest" ${this._sort === "newest" ? "selected" : ""}>${this.t("sortNewest")}</option>
-    </select>`;
-    el.innerHTML = html;
+    el.innerHTML = html ? `<span class="fsep"></span>${html}` : "";
     el.querySelectorAll(".chip[data-type]").forEach((b) =>
       b.addEventListener("click", () => {
-        this._typeFilter = b.dataset.type;
+        this._typeFilter = this._typeFilter === b.dataset.type ? "all" : b.dataset.type;
         this._renderTypeChips(); this._renderList(); this._renderMarkers();
       })
     );
-    el.querySelector("#sortsel").addEventListener("change", (e) => {
-      this._sort = e.target.value;
-      this._renderList();
-    });
   }
 
   _renderSmartChips() {
     const el = this.shadowRoot.getElementById("smart-chips");
+    if (!(this._state.places || []).length) { el.innerHTML = ""; return; }
     const s = this._smart;
     const status = [
       ["todo", "mdi:checkbox-blank-circle-outline", this.t("fltTodo")],
       ["myTodo", "mdi:account-clock-outline", this.t("fltMyTodo")],
       ["visited", "mdi:check-circle-outline", this.t("fltVisited")],
     ];
-    let html = status.map(([key, icon, label]) =>
+    let html = `<span class="fsep"></span>`;
+    html += status.map(([key, icon, label]) =>
       `<button class="chip ${s.has(key) ? "active" : ""}" data-smart="${key}">
         <ha-icon icon="${icon}"></ha-icon> ${esc(label)}</button>`).join("");
     html += `<button class="chip ${s.has("fav") ? "active" : ""}" data-smart="fav">
@@ -1694,6 +1731,7 @@ class PlacesAssistantPanel extends HTMLElement {
     const chosenLists = new Set(p.lists || []);
     const chosenTags = [...(p.tags || [])];
     let chosenType = p.type;
+    const initialType = p.type;
     let chosenPrice = p.price || 0;
 
     const pasteBox = isNew ? `
@@ -1815,12 +1853,16 @@ class PlacesAssistantPanel extends HTMLElement {
           const res = await this._call("parse_gmaps", { url });
           this._pendingGmaps = res;
           if (res.name && !$("#f-name").value.trim()) $("#f-name").value = res.name;
+          if (res.address && !$("#f-address").value.trim()) $("#f-address").value = res.address;
+          // Adopt the detected type unless the user already picked one.
+          if (res.type && chosenType === initialType) { chosenType = res.type; renderTypes(); }
           if (res.latitude != null) {
             this._pendingGeo = { latitude: res.latitude, longitude: res.longitude, source: "gmaps" };
             $("#geo-status").innerHTML = `<span class="geo-ok">${esc(this.t("geoFound"))}</span>`;
           }
           status.className = "paste-status ok";
-          status.textContent = `${this.t("linkOk")} ${res.name || ""}`;
+          const bits = [res.name, res.address].filter(Boolean).join(" · ");
+          status.textContent = `${this.t("linkOk")} ${bits}`;
         } catch (e) {
           status.textContent = this.t("linkFail", e.message || e);
         }
