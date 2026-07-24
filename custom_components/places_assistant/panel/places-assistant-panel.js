@@ -62,6 +62,7 @@ const STRINGS = {
     fetching: "Ophalen…",
     linkOk: "Gevonden ✓",
     linkFail: (m) => `Link lezen mislukt: ${m}`,
+    linkNothing: "Geen plek in deze link gevonden — vul naam en adres zelf in.",
     fName: "Naam",
     fType: "Type",
     fLists: "Lijsten",
@@ -211,6 +212,7 @@ const STRINGS = {
     fetching: "Fetching…",
     linkOk: "Found ✓",
     linkFail: (m) => `Reading the link failed: ${m}`,
+    linkNothing: "No place found in this link — fill in name and address yourself.",
     fName: "Name",
     fType: "Type",
     fLists: "Lists",
@@ -1859,6 +1861,10 @@ class PlacesAssistantPanel extends HTMLElement {
           if (res.latitude != null) {
             this._pendingGeo = { latitude: res.latitude, longitude: res.longitude, source: "gmaps" };
             $("#geo-status").innerHTML = `<span class="geo-ok">${esc(this.t("geoFound"))}</span>`;
+          }
+          if (!res.name && res.latitude == null) {
+            status.textContent = this.t("linkNothing");
+            return;
           }
           status.className = "paste-status ok";
           const bits = [res.name, res.address].filter(Boolean).join(" · ");

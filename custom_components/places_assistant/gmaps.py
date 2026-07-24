@@ -26,20 +26,15 @@ from .geocode import (
 _LOGGER = logging.getLogger(__name__)
 
 # Hosts that are (or can be) shortened links needing a redirect follow.
-_SHORT_HOSTS = ("maps.app.goo.gl", "goo.gl", "g.co")
+# share.google is the Google-app/knowledge-panel share domain; it redirects
+# to a google.com/search?q=<name>&kgmid=... URL (name only, no coords).
+_SHORT_HOSTS = ("maps.app.goo.gl", "goo.gl", "g.co", "share.google")
 
 # Place coordinates embedded in the data blob: the LAST !3d..!4d.. pair is
 # the place itself (earlier pairs can be search/viewport related).
 _RE_BANG = re.compile(r"!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)")
 _RE_AT = re.compile(r"/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
 _RE_COORD_PAIR = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$")
-
-# Viewport coordinates in the maps page itself; the shape is
-# APP_INITIALIZATION_STATE=[[[<zoomish>, <LON>, <LAT>], ...
-# Used as fallback for share links whose URL carries no !3d!4d/@ pair.
-_RE_APPINIT = re.compile(
-    r"APP_INITIALIZATION_STATE=\[\[\[-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]"
-)
 
 # Browser-like headers for fetching the maps page; the SOCS/CONSENT cookies
 # skip the EU consent interstitial (verified 2026-07: with them the real
@@ -115,13 +110,6 @@ def compose_address(addr: dict[str, Any] | None) -> str:
     return ", ".join(parts)
 
 
-def page_coords(html: str) -> tuple[float, float] | None:
-    """Pull the map centre out of a Google Maps page (lat, lon)."""
-    m = _RE_APPINIT.search(html or "")
-    if not m:
-        return None
-    lon, lat = float(m.group(1)), float(m.group(2))
-    return (lat, lon) if _valid(lat, lon) else None
 
 
 class GmapsError(Exception):
@@ -245,29 +233,15 @@ async def async_resolve_gmaps(hass: HomeAssistant, url: str) -> dict[str, Any]:
     if not re.match(r"^https?://", url):
         url = "https://" + url
 
-    final_url, html = url, None
+    final_url = url
     if _needs_resolve(url):
-        final_url, html = await _fetch_page(hass, url)
+        # NOTE: never take coordinates from the fetched page itself — a
+        # server-side Google Maps page centres on the CLIENT's IP location
+        # (verified 2026-07: plain /maps and ?kgmid=… both return this
+        # server's neighbourhood), which silently poisons every result.
+        final_url, _html = await _fetch_page(hass, url)
 
     result = parse_gmaps_url(final_url)
-
-    # Some share links carry no coordinates in the URL at all (only an
-    # opaque place id); the page's own map centre then pins it down.
-    host = (urlparse(final_url).netloc or "").lower()
-    if result["latitude"] is None and "google." in host:
-        if html is None:
-            try:
-                final_url, html = await _fetch_page(hass, final_url)
-                if not result["name"]:
-                    result.update(
-                        {k: v for k, v in parse_gmaps_url(final_url).items() if v}
-                    )
-            except GmapsError:
-                html = ""
-        pair = page_coords(html or "")
-        if pair:
-            result["latitude"], result["longitude"] = pair
-
     result["url"] = final_url
     return result
 
@@ -301,8 +275,16 @@ async def async_enrich_gmaps(hass: HomeAssistant, result: dict[str, Any]) -> dic
             _LOGGER.debug("reverse geocode failed: %s", err)
 
     if lat is None and result.get("query"):
+        # A name without a pin (search links, share.google): prefer hits
+        # around home — an UNBOUNDED viewbox only ranks, so a shared
+        # holiday spot abroad still resolves when nothing local matches.
+        home_lat = getattr(hass.config, "latitude", None)
+        home_lon = getattr(hass.config, "longitude", None)
+        box = None
+        if home_lat is not None and home_lon is not None:
+            box = (home_lon - 0.35, home_lat + 0.35, home_lon + 0.35, home_lat - 0.35)
         try:
-            hits = await async_geocode(hass, result["query"], limit=1)
+            hits = await async_geocode(hass, result["query"], limit=1, viewbox=box)
             hit = hits[0] if hits else None
         except GeocodeError as err:
             _LOGGER.debug("query geocode failed: %s", err)

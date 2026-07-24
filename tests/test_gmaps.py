@@ -164,19 +164,18 @@ class TestComposeAddress(unittest.TestCase):
         self.assertEqual(gmaps.compose_address(None), "")
 
 
-class TestPageCoords(unittest.TestCase):
-    def test_extracts_lat_lon(self):
-        html = 'window.APP_INITIALIZATION_STATE=[[[2436.57475,4.8852188,52.3599976],null,[1024,768]]'
-        self.assertEqual(gmaps.page_coords(html), (52.3599976, 4.8852188))
+class TestShareGoogle(unittest.TestCase):
+    def test_share_google_needs_resolve(self):
+        self.assertTrue(gmaps._needs_resolve("https://share.google/irKvuULOcnZGF4G6R"))
 
-    def test_negative_coords(self):
-        html = "APP_INITIALIZATION_STATE=[[[100.0,-73.9857,40.7484]"
-        self.assertEqual(gmaps.page_coords(html), (40.7484, -73.9857))
-
-    def test_missing_or_garbage(self):
-        self.assertIsNone(gmaps.page_coords(""))
-        self.assertIsNone(gmaps.page_coords("<html>consent wall</html>"))
-        self.assertIsNone(gmaps.page_coords(None))
+    def test_search_url_yields_name_and_query(self):
+        # share.google redirects to a search URL: name only, no coordinates.
+        out = gmaps.parse_gmaps_url(
+            "https://www.google.com/search?client=safari&kgmid=/g/11f_1l890r&q=Coba&shndl=30"
+        )
+        self.assertEqual(out["name"], "Coba")
+        self.assertEqual(out["query"], "Coba")
+        self.assertIsNone(out["latitude"])
 
 
 if __name__ == "__main__":

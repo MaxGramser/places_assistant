@@ -13,7 +13,7 @@ STORAGE_KEY: Final = "places_assistant.data"
 URL_BASE: Final = "/places_assistant_static"
 
 # Keep in sync with manifest.json; busts panel/card browser caches.
-VERSION: Final = "0.2.0"
+VERSION: Final = "0.2.1"
 PANEL_URL_PATH: Final = "places-assistant"
 PANEL_TITLE: Final = "Plekken"
 PANEL_TITLE_EN: Final = "Places"
